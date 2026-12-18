@@ -1,0 +1,16 @@
+produit,categorie,cout_unitaire,frais_fixes,seuil_alerte
+Caméra IP 2MP dôme,Caméras IP,62,1500,24
+Caméra IP 4MP bullet,Caméras IP,98,1800,19
+Caméra IP 8MP 4K,Caméras IP,230,2200,13
+Caméra PTZ 4MP,Caméras IP,640,2500,6
+Caméra analogique 2MP,Caméras analogiques,38,900,13
+Caméra analogique 5MP,Caméras analogiques,60,1000,8
+NVR 8 canaux,Enregistreurs,285,1600,8
+NVR 16 canaux,Enregistreurs,470,1800,6
+DVR 8 canaux,Enregistreurs,175,1200,5
+Disque dur 2 To,Stockage,165,800,11
+Disque dur 4 To,Stockage,262,900,7
+Câble RJ45 Cat6 (305 m),Câbles & connectique,190,700,7
+Câble coaxial (100 m),Câbles & connectique,48,500,7
+Switch PoE 8 ports,Réseau & alimentation,132,900,10
+Alimentation 12V 10A,Réseau & alimentation,27,400,11
