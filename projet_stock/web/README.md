@@ -16,3 +16,10 @@ cd web && npm install && npm run dev
 ```
 
 L'URL du backend est configurable dans `web/.env` avec `VITE_API_URL`.
+
+## Netlify
+
+Le déploiement calcule les réponses à partir du CSV et du modèle du dépôt avec
+le code Python existant. Une fonction Netlify les sert sous `/api`. Les
+données sont recalculées à chaque déploiement. L’import CSV et le
+réentraînement à la demande restent disponibles avec le backend FastAPI.

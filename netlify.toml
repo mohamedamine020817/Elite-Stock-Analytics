@@ -1,0 +1,21 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  base = "projet_stock/web"
+  command = "python -m pip install --target /tmp/elite-netlify-python -r requirements-netlify.txt && PYTHONPATH=/tmp/elite-netlify-python:.. python ../scripts/export_netlify.py netlify/functions/stock-data.json && npm ci --include=dev && npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/api"
+  to = "/.netlify/functions/stock"
+  status = 200
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/stock/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
