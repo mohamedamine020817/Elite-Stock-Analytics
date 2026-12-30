@@ -13,7 +13,7 @@ import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   getAlerts, getCategorySales, getForecast, getModelScores, getMonthlySales,
-  getPareto, getProfitability, getRisk, getStockSeries, getStockSummary, uploadCsv,
+  getPareto, getProfitability, getRisk, getStockSeries, getStockSummary, uploadCsv, canUpload,
 } from './api';
 import type {
   CleaningReport, ForecastDay, ModelName, Profitability, Risk, RiskLevel, StockSummary, UploadResponse,
@@ -307,7 +307,7 @@ export function DataPage() {
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const handleFile = async (file?: File) => {
-    if (!file) return;
+    if (!file || !canUpload) return;
     if (!file.name.toLowerCase().endsWith('.csv')) {
       setToast({ message: 'Choisissez un fichier au format CSV.', type: 'error' });
       return;
@@ -326,16 +326,18 @@ export function DataPage() {
   };
   const report = result?.nettoyage || overview.nettoyage;
   const scores = result?.scores;
-  return <PageMotion><PageHeading eyebrow="Qualité des données" title="Vos données," highlight="toujours à jour." description="Importez un nouvel export CSV pour nettoyer le jeu de données et réentraîner le modèle de prévision." />
+  return <PageMotion><PageHeading eyebrow="Qualité des données" title="Vos données," highlight="toujours à jour." description={canUpload ? 'Importez un nouvel export CSV pour actualiser les prévisions.' : 'Consultez le rapport de traitement des données publiées.'} />
     <div className="data-layout">
-      <Card className={`upload-card ${dragging ? 'upload-dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-        <div className="upload-orb"><CloudUpload size={27} /></div><h2>Importez un fichier de ventes</h2><p>Glissez votre fichier CSV ici ou sélectionnez-le depuis votre ordinateur.</p>
+      <Card className={`upload-card ${dragging ? 'upload-dragging' : ''}`} onDragOver={(event) => { event.preventDefault(); setDragging(canUpload); }} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
+        <div className="upload-orb"><CloudUpload size={27} /></div><h2>{canUpload ? 'Importez un fichier de ventes' : 'Données publiées'}</h2><p>{canUpload ? 'Glissez votre fichier CSV ici ou sélectionnez-le depuis votre ordinateur.' : 'L’import CSV est indisponible sur ce déploiement.'}</p>
+        {canUpload && <>
         <Button onClick={() => inputRef.current?.click()} disabled={uploading}><FileSpreadsheet size={16} /> Choisir un fichier CSV</Button><input ref={inputRef} type="file" accept=".csv,text/csv" aria-label="Sélectionner un fichier CSV" className="visually-hidden" onChange={(event) => { void handleFile(event.target.files?.[0]); event.target.value = ''; }} />
         <span className="upload-hint">Format attendu : CSV · encodage UTF-8</span>
         {uploading && <div className="upload-progress"><div><span>Envoi et réentraînement du modèle</span><strong>{progress}%</strong></div><div className="progress-track"><i style={{ width: `${progress}%` }} /></div></div>}
         {uploadError && <p className="inline-error" role="alert">{uploadError}</p>}
+        </>}
       </Card>
-      <Card className="data-info-card"><span className="data-info-icon"><ShieldCheck size={19} /></span><h2>Un traitement transparent</h2><p>Le fichier est envoyé à l'API locale, nettoyé puis utilisé pour réentraîner les prévisions. Aucun résultat n'est simulé dans cette interface.</p><div className="data-info-stat"><strong>{formatNumber(overview.nettoyage.lignes_finales)}</strong><span>lignes actuellement analysées</span></div><div className="data-info-stat"><strong>{overview.periode[0]} — {overview.periode[1]}</strong><span>période des données chargées</span></div></Card>
+      <Card className="data-info-card"><span className="data-info-icon"><ShieldCheck size={19} /></span><h2>Un traitement transparent</h2><p>Les indicateurs et les prévisions sont calculés à partir du jeu de données analysé.</p><div className="data-info-stat"><strong>{formatNumber(overview.nettoyage.lignes_finales)}</strong><span>lignes actuellement analysées</span></div><div className="data-info-stat"><strong>{overview.periode[0]} — {overview.periode[1]}</strong><span>période des données chargées</span></div></Card>
     </div>
     <div className="section-title"><div><span className="eyebrow"><i />RAPPORT DE TRAITEMENT</span><h2>{result ? 'Nettoyage terminé' : 'Dernier état des données'}</h2></div>{result && <Badge><Check size={13} /> Importation réussie</Badge>}</div>
     <div className="cleaning-grid">{cleaningLabels.map(({ key, label, icon: Icon }, index) => <motion.div key={key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.035 }}><Card className="cleaning-card"><span className="cleaning-icon"><Icon size={16} /></span><strong>{formatNumber(report[key] || 0)}</strong><span>{label}</span></Card></motion.div>)}</div>
@@ -347,7 +349,7 @@ export function DataPage() {
 export function AboutPage() {
   const { magasin, produit } = useDashboard();
   return <PageMotion><PageHeading eyebrow="Le projet" title="Les données guident," highlight="les décisions." description="Un outil d'aide au pilotage pour le distributeur Elite Surveillance, conçu dans le cadre des modules 06–07–08–09." />
-    <div className="about-hero"><div className="about-mark"><ShieldCheck size={28} /></div><div><Badge tone="slate">Données simulées — projet académique</Badge><h2>Du suivi commercial à l'anticipation des ruptures.</h2><p>Elite Stock Analytics rassemble les ventes, la rentabilité, la disponibilité des références et la prévision de la demande dans une interface unique. Les indicateurs sont calculés par le backend FastAPI à partir des données locales.</p></div><div className="about-modules">{['06 · Ventes', '07 · Rentabilité', '08 · Stock', '09 · Prévision IA'].map((module) => <span key={module}>{module}</span>)}</div></div>
+    <div className="about-hero"><div className="about-mark"><ShieldCheck size={28} /></div><div><Badge tone="slate">Données simulées — projet académique</Badge><h2>Du suivi commercial à l'anticipation des ruptures.</h2><p>Elite Stock Analytics rassemble les ventes, la rentabilité, la disponibilité des références et la prévision de la demande dans une interface unique. Les indicateurs sont calculés à partir du jeu de données du projet.</p></div><div className="about-modules">{['06 · Ventes', '07 · Rentabilité', '08 · Stock', '09 · Prévision IA'].map((module) => <span key={module}>{module}</span>)}</div></div>
     <div className="about-grid"><Card><span className="about-step">01</span><h3>Nettoyage des données</h3><p>Repérage des doublons, normalisation des dates, correction des quantités et traitement des prix et remises manquants.</p></Card><Card><span className="about-step">02</span><h3>Analyse commerciale</h3><p>Calculs avec NumPy et Pandas pour éclairer le chiffre d'affaires, les marges, les coûts et les seuils de rentabilité.</p></Card><Card><span className="about-step">03</span><h3>Prévision par IA</h3><p>La Random Forest est comparée aux méthodes naïves et à la moyenne mobile sur une découpe chronologique.</p></Card></div>
     <Card className="about-model"><div className="about-model-icon"><BrainCircuit size={22} /></div><div><h2>Une évaluation temporelle, pas de fuite de données</h2><p>Le modèle est entraîné sur l'historique puis évalué sur une période ultérieure. Les scores MAE et RMSE sont comparés à des références simples pour mesurer l'apport de l'approche IA.</p></div><Link className="text-link" to={`/prevision?magasin=${encodeURIComponent(magasin)}&produit=${encodeURIComponent(produit)}`}>Explorer les prévisions <ArrowRight size={15} /></Link></Card>
     <footer className="company-footer"><div><span className="footer-brand"><ShieldCheck size={19} /> Elite Surveillance</span><p>Solutions de sécurité, surveillance et produits technologiques.</p></div><div className="contact-grid"><a href="tel:+21654223202">+216 54 223 202</a><a href="mailto:elitesurveillance@gmail.com">elitesurveillance@gmail.com</a><span>CITE EL AMEL 4. RUE ATHINA. GABES SUD. GABES. TUNISIE</span><a href="https://wa.me/21654223202" target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14} /></a></div><p className="footer-note">© 2026 Elite Surveillance · Données simulées — projet académique</p></footer>

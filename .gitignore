@@ -17,3 +17,5 @@ dist/
 
 # OS metadata
 .DS_Store
+
+/projet_stock/web/netlify/functions/stock-data.json

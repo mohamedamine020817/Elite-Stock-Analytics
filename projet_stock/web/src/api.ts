@@ -115,14 +115,15 @@ export interface UploadResponse {
   scores: Record<string, { MAE: number; RMSE: number }>;
 }
 
-const API_URL = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+export const canUpload = import.meta.env.DEV || Boolean(import.meta.env.VITE_API_URL);
+const API_URL = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '/api')).replace(/\/$/, '');
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
   } catch {
-    throw new Error('Impossible de joindre le serveur. Lance : uvicorn app.main:app --reload');
+    throw new Error('Impossible de joindre le serveur de données.');
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: string } | null;
@@ -155,7 +156,7 @@ export function uploadCsv(file: File, onProgress: (progress: number) => void): P
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
     };
-    xhr.onerror = () => reject(new Error('Impossible de joindre le serveur. Lance : uvicorn app.main:app --reload'));
+    xhr.onerror = () => reject(new Error('Impossible de joindre le serveur de données.'));
     xhr.onload = () => {
       let body: UploadResponse & { detail?: string };
       try {
